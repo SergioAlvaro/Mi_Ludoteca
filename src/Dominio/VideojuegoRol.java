@@ -1,23 +1,37 @@
 package Dominio;
 
-import java.util.ArrayList;
 import java.util.Scanner;
 
-public class VideojuegoRol{
-    Videojuego videojuego = new Videojuego();
-    Scanner teclado = new Scanner(System.in);
-    public ArrayList<Double> numeroMisiones = new ArrayList<>();
-    public void Rol(){
-        int Control = 0;
+public class VideojuegoRol extends Videojuego {
+    private int numeroMisiones;
+
+    public VideojuegoRol(String nombre, String plataforma){
+        super(nombre, plataforma);
+        numeroMisiones = 0;
+    }
+    public void Rol(Scanner teclado){
+        int Control = 0, apoyo;
         while (Control != 1) {
             System.out.println("Cuantas misiones");
-            numeroMisiones.add(teclado.nextDouble());
-            if (numeroMisiones.get(videojuego.nombres.size()) <0){
+            apoyo = teclado.nextInt();
+            teclado.nextLine();
+            if (apoyo < 0){
                 System.out.println("introducir un numero mayor o igual a 0");
             }
             else {
+                numeroMisiones = apoyo;
                 Control = 1;
             }
         }
+    }
+    @Override
+    public String getTipo(){
+        return "Rol";
+    }
+    @Override
+    public String toString(){
+        StringBuilder sb = new StringBuilder(super.toString());
+        sb.append("\nel numero de misiones es: ").append(numeroMisiones);
+        return sb.toString();
     }
 }

@@ -1,23 +1,36 @@
 package Dominio;
 
-import java.util.ArrayList;
 import java.util.Scanner;
 
-public class VideojuegoOnline {
+public class VideojuegoOnline extends Videojuego {
+    private int numeroJugadoresOnline;
 
-    Scanner teclado = new Scanner(System.in);
-    Videojuego videojuego = new Videojuego();
-    public ArrayList<Double> numeroJugadoresOnline = new ArrayList<>();
-    public void Online() {
-        int Control = 0;
+    public VideojuegoOnline(String nombre, String plataforma){
+        super(nombre, plataforma);
+        numeroJugadoresOnline = 0;
+    }
+    public void Online(Scanner teclado) {
+        int Control = 0, control2;
         while (Control != 1) {
-            System.out.println("Cuantas misiones");
-            numeroJugadoresOnline.add(teclado.nextDouble());
-            if (numeroJugadoresOnline.get(videojuego.nombres.size()) < 0) {
+            System.out.println("cuantos jugadores activos");
+            control2 = teclado.nextInt();
+            teclado.nextLine();
+            if (control2 < 0) {
                 System.out.println("introducir un numero mayor o igual a 0");
             } else {
+                numeroJugadoresOnline = control2;
                 Control = 1;
             }
         }
+    }
+    @Override
+    public String getTipo(){
+        return "Online";
+    }
+    @Override
+    public String toString(){
+        StringBuilder sb = new StringBuilder(super.toString());
+        sb.append("\nnumero de jugadores activos: ").append(numeroJugadoresOnline);
+        return sb.toString();
     }
 }
