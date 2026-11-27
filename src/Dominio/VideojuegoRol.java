@@ -25,6 +25,18 @@ public class VideojuegoRol extends Videojuego {
         }
     }
     @Override
+    public String getDatoExtra(){
+        return String.valueOf(numeroMisiones);
+    }
+    @Override
+    public void setDatoExtra(String dato){
+        int valor = Integer.parseInt(dato.trim());
+        if (valor < 0){
+            throw new IllegalArgumentException("valor negativo: " + valor);
+        }
+        numeroMisiones = valor;
+    }
+    @Override
     public String getTipo(){
         return "Rol";
     }

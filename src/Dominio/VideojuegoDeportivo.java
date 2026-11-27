@@ -14,6 +14,14 @@ public class VideojuegoDeportivo extends Videojuego {
         deporte = teclado.nextLine();
     }
     @Override
+    public String getDatoExtra(){
+        return deporte;
+    }
+    @Override
+    public void setDatoExtra(String dato){
+        deporte = dato;
+    }
+    @Override
     public String getTipo(){
         return "Deportivo";
     }

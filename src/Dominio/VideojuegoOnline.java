@@ -24,6 +24,18 @@ public class VideojuegoOnline extends Videojuego {
         }
     }
     @Override
+    public String getDatoExtra(){
+        return String.valueOf(numeroJugadoresOnline);
+    }
+    @Override
+    public void setDatoExtra(String dato){
+        int valor = Integer.parseInt(dato.trim());
+        if (valor < 0){
+            throw new IllegalArgumentException("valor negativo: " + valor);
+        }
+        numeroJugadoresOnline = valor;
+    }
+    @Override
     public String getTipo(){
         return "Online";
     }

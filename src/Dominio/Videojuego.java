@@ -60,6 +60,25 @@ public class Videojuego {
     public String getTipo(){
         return "Generico";
     }
+    // --- Reto semana 11: metodos para guardar y cargar desde fichero ---
+    public void setPuntuacion(double puntuacion){
+        if (puntuacion < 0 || puntuacion > 100){
+            throw new IllegalArgumentException("puntuacion fuera de rango: " + puntuacion);
+        }
+        this.puntuacion = puntuacion;
+    }
+    public void setHorasJugadas(double horasJugadas){
+        if (horasJugadas < 0){
+            throw new IllegalArgumentException("horas negativas: " + horasJugadas);
+        }
+        this.horasJugadas = horasJugadas;
+    }
+    // Dato propio de cada tipo (misiones, deporte, facciones o jugadores)
+    public String getDatoExtra(){
+        return "";
+    }
+    public void setDatoExtra(String dato){
+    }
     public void mostrarFicha(){
         System.out.println(toString());
         System.out.println("------------");

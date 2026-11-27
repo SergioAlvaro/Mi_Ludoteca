@@ -2,6 +2,12 @@ package Dominio;
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 
 public class Ludoteca {
     private ArrayList<Videojuego> videojuegos;
@@ -194,5 +200,94 @@ public class Ludoteca {
             t += 1;
         }
         identificador();
+    }
+
+    // --- Reto semana 11: persistencia en fichero ---
+    // Formato de cada linea: tipo;nombre;plataforma;puntuacion;horas;datoExtra
+    private static final String SEPARADOR = ";";
+
+    public boolean guardar(String ruta){
+        // try-with-resources: el fichero se cierra solo aunque haya un error
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+            int t = 0;
+            while (t < videojuegos.size()){
+                Videojuego v = videojuegos.get(t);
+                escritor.println(v.getTipo() + SEPARADOR
+                        + limpiar(v.getNombre()) + SEPARADOR
+                        + limpiar(v.getPlataforma()) + SEPARADOR
+                        + v.getPuntuacion() + SEPARADOR
+                        + v.getHorasJugadas() + SEPARADOR
+                        + limpiar(v.getDatoExtra()));
+                t += 1;
+            }
+            if (escritor.checkError()){
+                throw new IOException("error al escribir en el fichero");
+            }
+            System.out.println("Ludoteca guardada en " + ruta + " (" + videojuegos.size() + " juegos)");
+            return true;
+        } catch (IOException e) {
+            System.out.println("No se ha podido guardar la ludoteca en " + ruta + ": " + e.getMessage());
+            return false;
+        }
+    }
+    private String limpiar(String texto){
+        // quita el separador para que no rompa la linea al cargar
+        return texto.replace(SEPARADOR, ",");
+    }
+    public void cargar(String ruta){
+        File fichero = new File(ruta);
+        if (!fichero.exists()){
+            System.out.println("No se ha encontrado el fichero de datos.\nSe iniciará una nueva ludoteca vacía.");
+            return;
+        }
+        int numeroLinea = 0, lineasErroneas = 0;
+        try (BufferedReader lector = new BufferedReader(new FileReader(fichero))) {
+            String linea = lector.readLine();
+            while (linea != null){
+                numeroLinea += 1;
+                if (!linea.isBlank()){
+                    try {
+                        videojuegos.add(crearDesdeLinea(linea));
+                    } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
+                        // NumberFormatException es un IllegalArgumentException
+                        System.out.println("Linea " + numeroLinea + " incorrecta, se ignora: " + linea);
+                        lineasErroneas += 1;
+                    }
+                }
+                linea = lector.readLine();
+            }
+        } catch (IOException e) {
+            System.out.println("No se ha podido abrir el fichero de datos.\nSe iniciará una nueva ludoteca vacía.");
+            videojuegos.clear();
+            return;
+        }
+        identificador();
+        if (videojuegos.isEmpty() && lineasErroneas == 0){
+            System.out.println("El fichero de datos está vacío. Se iniciará una nueva ludoteca vacía.");
+        } else {
+            System.out.println("Se han cargado " + videojuegos.size() + " juegos de " + ruta);
+        }
+    }
+    private Videojuego crearDesdeLinea(String linea){
+        String[] partes = linea.split(SEPARADOR, -1);
+        if (partes.length != 6){
+            throw new IllegalArgumentException("numero de campos incorrecto");
+        }
+        Videojuego juego;
+        if (partes[0].equals("Rol")){
+            juego = new VideojuegoRol(partes[1], partes[2]);
+        } else if (partes[0].equals("Deportivo")) {
+            juego = new VideojuegoDeportivo(partes[1], partes[2]);
+        } else if (partes[0].equals("Estrategia")) {
+            juego = new VideojuegoEstrategia(partes[1], partes[2]);
+        } else if (partes[0].equals("Online")) {
+            juego = new VideojuegoOnline(partes[1], partes[2]);
+        } else {
+            throw new IllegalArgumentException("tipo desconocido: " + partes[0]);
+        }
+        juego.setPuntuacion(Double.parseDouble(partes[3]));
+        juego.setHorasJugadas(Double.parseDouble(partes[4]));
+        juego.setDatoExtra(partes[5]);
+        return juego;
     }
 }
